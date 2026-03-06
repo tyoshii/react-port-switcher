@@ -1,23 +1,22 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 
-const STORAGE_KEY = 'dev-port-switcher-ports';
 const HISTORY_STORAGE_KEY = 'dev-port-switcher-history';
+const ALIVE_CACHE_TTL = 5_000;
 
-type UsePortScannerOptions = {
-  portRange: { start: number; end: number };
+type UsePortHistoryOptions = {
   onNavigate?: (url: string, port: string) => void;
 };
 
-export function usePortScanner({ portRange, onNavigate }: UsePortScannerOptions) {
+export function usePortHistory({ onNavigate }: UsePortHistoryOptions) {
   const [isLocalhost, setIsLocalhost] = useState(false);
   const [currentPort, setCurrentPort] = useState('');
-  const [savedPorts, setSavedPorts] = useState<string[]>([]);
-  const [newPort, setNewPort] = useState('');
-  const [open, setOpen] = useState(false);
   const [historyPorts, setHistoryPorts] = useState<string[]>([]);
   const [alivePorts, setAlivePorts] = useState<Set<string>>(new Set());
   const [checking, setChecking] = useState(false);
+  const [newPort, setNewPort] = useState('');
+  const [open, setOpen] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
+  const lastCheckRef = useRef(0);
 
   useEffect(() => {
     const hostname = window.location.hostname;
@@ -27,18 +26,10 @@ export function usePortScanner({ portRange, onNavigate }: UsePortScannerOptions)
         window.location.port ||
           (window.location.protocol === 'https:' ? '443' : '80')
       );
-      const stored = localStorage.getItem(STORAGE_KEY);
+      const stored = localStorage.getItem(HISTORY_STORAGE_KEY);
       if (stored) {
         try {
-          setSavedPorts(JSON.parse(stored));
-        } catch {
-          // ignore
-        }
-      }
-      const historyStored = localStorage.getItem(HISTORY_STORAGE_KEY);
-      if (historyStored) {
-        try {
-          setHistoryPorts(JSON.parse(historyStored));
+          setHistoryPorts(JSON.parse(stored));
         } catch {
           // ignore
         }
@@ -74,6 +65,7 @@ export function usePortScanner({ portRange, onNavigate }: UsePortScannerOptions)
       if (!signal.aborted) {
         setAlivePorts(alive);
         setChecking(false);
+        lastCheckRef.current = Date.now();
       }
     },
     []
@@ -81,47 +73,24 @@ export function usePortScanner({ portRange, onNavigate }: UsePortScannerOptions)
 
   useEffect(() => {
     if (open && isLocalhost) {
+      if (Date.now() - lastCheckRef.current < ALIVE_CACHE_TTL) return;
+
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
-      const portsToCheck: string[] = [];
-      for (let p = portRange.start; p <= portRange.end; p++) {
-        if (String(p) !== currentPort) {
-          portsToCheck.push(String(p));
-        }
+      const portsToCheck = historyPorts.filter((p) => p !== currentPort);
+      if (portsToCheck.length > 0) {
+        checkAlivePorts(portsToCheck, controller.signal);
       }
-      for (const p of [...savedPorts, ...historyPorts]) {
-        if (p !== currentPort && !portsToCheck.includes(p)) {
-          portsToCheck.push(p);
-        }
-      }
-      checkAlivePorts(portsToCheck, controller.signal);
 
       return () => controller.abort();
     }
-  }, [open, isLocalhost, currentPort, savedPorts, historyPorts, checkAlivePorts, portRange.start, portRange.end]);
+  }, [open, isLocalhost, currentPort, historyPorts, checkAlivePorts]);
 
-  const persistPorts = (ports: string[]) => {
-    setSavedPorts(ports);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(ports));
-  };
-
-  const addToHistory = (port: string) => {
-    setHistoryPorts((prev) => {
-      if (prev.includes(port)) return prev;
-      const next = [...prev, port];
-      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
-  };
-
-  const removeFromHistory = (port: string) => {
-    setHistoryPorts((prev) => {
-      const next = prev.filter((p) => p !== port);
-      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
-      return next;
-    });
+  const persistHistory = (ports: string[]) => {
+    setHistoryPorts(ports);
+    localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(ports));
   };
 
   const addPort = () => {
@@ -132,23 +101,24 @@ export function usePortScanner({ portRange, onNavigate }: UsePortScannerOptions)
       !Number.isInteger(portNum) ||
       portNum < 1 ||
       portNum > 65535 ||
-      savedPorts.includes(port) ||
+      historyPorts.includes(port) ||
       port === currentPort
     ) {
       setNewPort('');
       return;
     }
-    persistPorts([...savedPorts, port]);
-    addToHistory(port);
+    persistHistory([...historyPorts, port]);
     setNewPort('');
   };
 
-  const removePort = (port: string) => {
-    persistPorts(savedPorts.filter((p) => p !== port));
+  const removeFromHistory = (port: string) => {
+    persistHistory(historyPorts.filter((p) => p !== port));
   };
 
   const navigateToPort = (port: string) => {
-    addToHistory(port);
+    if (!historyPorts.includes(port)) {
+      persistHistory([...historyPorts, port]);
+    }
     const url = `${window.location.protocol}//${window.location.hostname}:${port}${window.location.pathname}`;
     if (onNavigate) {
       onNavigate(url, port);
@@ -158,18 +128,6 @@ export function usePortScanner({ portRange, onNavigate }: UsePortScannerOptions)
     setOpen(false);
   };
 
-  // Collect all candidate ports (from range + saved), excluding current
-  const allPorts = new Set<string>();
-  for (let p = portRange.start; p <= portRange.end; p++) {
-    if (String(p) !== currentPort) allPorts.add(String(p));
-  }
-  for (const p of savedPorts) {
-    if (p !== currentPort) allPorts.add(p);
-  }
-  const sortedPorts = Array.from(allPorts).sort(
-    (a, b) => Number(a) - Number(b)
-  );
-
   const sortedHistoryPorts = [...historyPorts].sort(
     (a, b) => Number(a) - Number(b)
   );
@@ -177,7 +135,6 @@ export function usePortScanner({ portRange, onNavigate }: UsePortScannerOptions)
   return {
     isLocalhost,
     currentPort,
-    savedPorts,
     newPort,
     setNewPort,
     open,
@@ -185,9 +142,7 @@ export function usePortScanner({ portRange, onNavigate }: UsePortScannerOptions)
     historyPorts: sortedHistoryPorts,
     alivePorts,
     checking,
-    sortedPorts,
     addPort,
-    removePort,
     navigateToPort,
     removeFromHistory,
   };

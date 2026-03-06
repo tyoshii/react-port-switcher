@@ -3,16 +3,26 @@
 [![npm version](https://img.shields.io/npm/v/@tyoshii/react-port-switcher)](https://www.npmjs.com/package/@tyoshii/react-port-switcher)
 [![license](https://img.shields.io/npm/l/@tyoshii/react-port-switcher)](./LICENSE)
 
-A lightweight React component that scans localhost ports and lets you quickly switch between running dev servers. Perfect for microservice or monorepo setups where multiple services run on different ports.
+A lightweight React component that lets you quickly switch between running dev servers on localhost. Perfect for microservice or monorepo setups where multiple services run on different ports.
+
+> **Development only.** This component only renders on `localhost` / `127.0.0.1`. Do not use in production environments.
 
 ## Features
 
-- Scans a configurable range of localhost ports for active servers
-- One-click navigation to any detected port
+- One-click navigation to any registered port
 - Remembers manually added ports and visit history
+- Alive-check on popover open (with 5s cache)
 - Fully customizable theme (colors via CSS variables)
 - Fixed or inline positioning
 - Only renders on `localhost` — zero overhead in production
+
+## Browser Support
+
+Uses `color-mix()` for theming:
+
+- Chrome 111+
+- Safari 16.2+
+- Firefox 113+
 
 ## Install
 
@@ -39,8 +49,8 @@ function App() {
 | `className` | `string` | — | Additional CSS classes for the wrapper. |
 | `theme` | `{ textColor?, backgroundColor?, accentColor?, mutedColor? }` | — | Color customization via CSS variables. |
 | `icon` | `ReactNode` | Monitor icon | Custom trigger icon. |
-| `portRange` | `{ start: number; end: number }` | `{ start: 3000, end: 3010 }` | Port scan range. |
 | `onNavigate` | `(url: string, port: string) => void` | Opens new tab | Custom navigation handler. |
+| `labels` | `{ title?, empty?, noHistory?, portPlaceholder? }` | — | UI text overrides for i18n. |
 
 ## Theme Example
 
