@@ -13,6 +13,7 @@ export function PortSwitcher({
   icon,
   portRange = { start: 3000, end: 3010 },
   onNavigate,
+  labels,
 }: PortSwitcherProps) {
   const {
     isLocalhost,
@@ -61,26 +62,26 @@ export function PortSwitcher({
         <Popover.Portal>
           <Popover.Content className="rps-popover" sideOffset={5} align="center">
             <div className="rps-header">
-              <span className="rps-header-title">ポート切り替え</span>
+              <span className="rps-header-title">{labels?.title ?? 'Port Switcher'}</span>
               <span className="rps-header-badge">:{currentPort}</span>
             </div>
 
             <Tabs.Root defaultValue="scan">
               <Tabs.List className="rps-tabs-list">
                 <Tabs.Trigger className="rps-tabs-trigger" value="scan">
-                  スキャン
+                  {labels?.scanTab ?? 'Scan'}
                 </Tabs.Trigger>
                 <Tabs.Trigger className="rps-tabs-trigger" value="history">
-                  履歴
+                  {labels?.historyTab ?? 'History'}
                 </Tabs.Trigger>
               </Tabs.List>
 
               <Tabs.Content value="scan">
                 <div className="rps-port-list">
                   {checking ? (
-                    <p className="rps-empty-text">スキャン中...</p>
+                    <p className="rps-empty-text">{labels?.scanning ?? 'Scanning...'}</p>
                   ) : sortedPorts.length === 0 ? (
-                    <p className="rps-empty-text">他のポートはありません</p>
+                    <p className="rps-empty-text">{labels?.noOtherPorts ?? 'No other ports found'}</p>
                   ) : (
                     sortedPorts.map((port) => {
                       const alive = alivePorts.has(port);
@@ -118,7 +119,7 @@ export function PortSwitcher({
               <Tabs.Content value="history">
                 <div className="rps-port-list">
                   {historyPorts.length === 0 ? (
-                    <p className="rps-empty-text">履歴はありません</p>
+                    <p className="rps-empty-text">{labels?.noHistory ?? 'No history yet'}</p>
                   ) : (
                     historyPorts.map((port) => {
                       const alive = alivePorts.has(port);
@@ -156,7 +157,7 @@ export function PortSwitcher({
                 value={newPort}
                 onChange={(e) => setNewPort(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addPort()}
-                placeholder="ポート番号"
+                placeholder={labels?.portPlaceholder ?? 'Port number'}
                 className="rps-add-input"
               />
               <button onClick={addPort} className="rps-add-button">

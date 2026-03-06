@@ -1,6 +1,18 @@
 # @tyoshii/react-port-switcher
 
-Development port switcher component for React apps. Scan localhost ports and quickly navigate between running dev servers.
+[![npm version](https://img.shields.io/npm/v/@tyoshii/react-port-switcher)](https://www.npmjs.com/package/@tyoshii/react-port-switcher)
+[![license](https://img.shields.io/npm/l/@tyoshii/react-port-switcher)](./LICENSE)
+
+A lightweight React component that scans localhost ports and lets you quickly switch between running dev servers. Perfect for microservice or monorepo setups where multiple services run on different ports.
+
+## Features
+
+- Scans a configurable range of localhost ports for active servers
+- One-click navigation to any detected port
+- Remembers manually added ports and visit history
+- Fully customizable theme (colors via CSS variables)
+- Fixed or inline positioning
+- Only renders on `localhost` — zero overhead in production
 
 ## Install
 
@@ -8,7 +20,7 @@ Development port switcher component for React apps. Scan localhost ports and qui
 npm install @tyoshii/react-port-switcher
 ```
 
-## Usage
+## Quick Start
 
 ```tsx
 import { PortSwitcher } from '@tyoshii/react-port-switcher';
@@ -43,6 +55,11 @@ function App() {
   }}
 />
 ```
+
+## Peer Dependencies
+
+- `react` >= 18
+- `react-dom` >= 18
 
 ## License
 

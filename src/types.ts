@@ -9,21 +9,31 @@ export type PortSwitcherPosition =
   | 'bottom-right';
 
 export type PortSwitcherProps = {
-  /** 表示位置（設定するとposition:fixedになる。未設定だとインライン配置） */
+  /** Display position. When set, the component uses position:fixed. Omit for inline placement. */
   position?: PortSwitcherPosition;
-  /** 追加のCSSクラス名 */
+  /** Additional CSS class names for the wrapper. */
   className?: string;
-  /** 色のカスタマイズ */
+  /** Color customization via CSS variables. */
   theme?: {
     textColor?: string;
     backgroundColor?: string;
     accentColor?: string;
     mutedColor?: string;
   };
-  /** トリガーボタンのアイコンを差し替え */
+  /** Custom trigger icon. */
   icon?: ReactNode;
-  /** スキャンするポート範囲（デフォルト 3000-3010） */
+  /** Port scan range (default: 3000–3010). */
   portRange?: { start: number; end: number };
-  /** ナビゲーション方式（デフォルト: 新しいタブ） */
+  /** Custom navigation handler (default: opens a new tab). */
   onNavigate?: (url: string, port: string) => void;
+  /** UI text overrides for i18n. */
+  labels?: {
+    title?: string;
+    scanTab?: string;
+    historyTab?: string;
+    scanning?: string;
+    noOtherPorts?: string;
+    noHistory?: string;
+    portPlaceholder?: string;
+  };
 };
