@@ -60,7 +60,8 @@ export function PortSwitcher({
           </button>
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Content className="rps-popover" sideOffset={5} align="center">
+          <div className="rps-overlay" />
+          <Popover.Content className="rps-popover" sideOffset={5} align="center" style={cssVars}>
             <div className="rps-header">
               <span className="rps-header-title">{labels?.title ?? 'Port Switcher'}</span>
               <span className="rps-header-badge">:{currentPort}</span>
