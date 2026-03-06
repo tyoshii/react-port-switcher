@@ -62,18 +62,16 @@ export function PortSwitcher({
             </div>
 
             <div className="rps-port-list">
-              {checking && historyPorts.length === 0 ? (
+              {historyPorts.length === 0 ? (
                 <p className="rps-empty-text">{labels?.empty ?? 'No ports yet'}</p>
-              ) : historyPorts.length === 0 ? (
-                <p className="rps-empty-text">{labels?.noHistory ?? 'No history yet'}</p>
               ) : (
                 historyPorts.map((port) => {
                   const alive = alivePorts.has(port);
                   return (
                     <div key={port} className="rps-port-row">
                       <button
-                        onClick={() => alive && navigateToPort(port)}
-                        disabled={!alive && !checking}
+                        onClick={() => navigateToPort(port)}
+                        disabled={!alive}
                         className="rps-port-button"
                       >
                         <span

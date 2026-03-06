@@ -140,7 +140,15 @@
 }
 .rps-dot--alive { background: var(--rps-accent); }
 .rps-dot--dead { background: color-mix(in srgb, var(--rps-muted) 50%, transparent); }
-.rps-dot--checking { background: color-mix(in srgb, var(--rps-muted) 50%, transparent); }
+.rps-dot--checking {
+  background: color-mix(in srgb, var(--rps-muted) 50%, transparent);
+  animation: rps-pulse 1s ease-in-out infinite;
+}
+
+@keyframes rps-pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
 
 .rps-remove-button {
   display: flex;

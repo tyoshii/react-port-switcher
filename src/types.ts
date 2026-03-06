@@ -28,7 +28,6 @@ export type PortSwitcherProps = {
   labels?: {
     title?: string;
     empty?: string;
-    noHistory?: string;
     portPlaceholder?: string;
   };
 };

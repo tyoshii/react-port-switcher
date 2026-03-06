@@ -50,7 +50,7 @@ function App() {
 | `theme` | `{ textColor?, backgroundColor?, accentColor?, mutedColor? }` | — | Color customization via CSS variables. |
 | `icon` | `ReactNode` | Monitor icon | Custom trigger icon. |
 | `onNavigate` | `(url: string, port: string) => void` | Opens new tab | Custom navigation handler. |
-| `labels` | `{ title?, empty?, noHistory?, portPlaceholder? }` | — | UI text overrides for i18n. |
+| `labels` | `{ title?, empty?, portPlaceholder? }` | — | UI text overrides for i18n. |
 
 ## Theme Example
 
