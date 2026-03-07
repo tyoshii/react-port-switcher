@@ -19,6 +19,8 @@ export type PortSwitcherProps = {
     backgroundColor?: string;
     accentColor?: string;
     mutedColor?: string;
+    /** Trigger button background color. */
+    buttonColor?: string;
   };
   /** Custom trigger icon. */
   icon?: ReactNode;

@@ -1,7 +1,6 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
 
 const HISTORY_STORAGE_KEY = 'dev-port-switcher-history';
-const ALIVE_CACHE_TTL = 5_000;
 
 type UsePortHistoryOptions = {
   onNavigate?: (url: string, port: string) => void;
@@ -11,12 +10,8 @@ export function usePortHistory({ onNavigate }: UsePortHistoryOptions) {
   const [isLocalhost, setIsLocalhost] = useState(false);
   const [currentPort, setCurrentPort] = useState('');
   const [historyPorts, setHistoryPorts] = useState<string[]>([]);
-  const [alivePorts, setAlivePorts] = useState<Set<string>>(new Set());
-  const [checking, setChecking] = useState(false);
   const [newPort, setNewPort] = useState('');
   const [open, setOpen] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-  const lastCheckRef = useRef(0);
 
   useEffect(() => {
     const hostname = window.location.hostname;
@@ -36,57 +31,6 @@ export function usePortHistory({ onNavigate }: UsePortHistoryOptions) {
       }
     }
   }, []);
-
-  const checkAlivePorts = useCallback(
-    async (ports: string[], signal: AbortSignal) => {
-      setChecking(true);
-      const alive = new Set<string>();
-      await Promise.all(
-        ports.map(async (port) => {
-          if (signal.aborted) return;
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 1500);
-          const onParentAbort = () => controller.abort();
-          signal.addEventListener('abort', onParentAbort, { once: true });
-          try {
-            await fetch(
-              `${window.location.protocol}//${window.location.hostname}:${port}`,
-              { signal: controller.signal, mode: 'no-cors' }
-            );
-            if (!signal.aborted) alive.add(port);
-          } catch {
-            // port not responding
-          } finally {
-            clearTimeout(timer);
-            signal.removeEventListener('abort', onParentAbort);
-          }
-        })
-      );
-      if (!signal.aborted) {
-        setAlivePorts(alive);
-        setChecking(false);
-        lastCheckRef.current = Date.now();
-      }
-    },
-    []
-  );
-
-  useEffect(() => {
-    if (open && isLocalhost) {
-      if (Date.now() - lastCheckRef.current < ALIVE_CACHE_TTL) return;
-
-      abortRef.current?.abort();
-      const controller = new AbortController();
-      abortRef.current = controller;
-
-      const portsToCheck = historyPorts.filter((p) => p !== currentPort);
-      if (portsToCheck.length > 0) {
-        checkAlivePorts(portsToCheck, controller.signal);
-      }
-
-      return () => controller.abort();
-    }
-  }, [open, isLocalhost, currentPort, historyPorts, checkAlivePorts]);
 
   const persistHistory = (ports: string[]) => {
     setHistoryPorts(ports);
@@ -140,8 +84,6 @@ export function usePortHistory({ onNavigate }: UsePortHistoryOptions) {
     open,
     setOpen,
     historyPorts: sortedHistoryPorts,
-    alivePorts,
-    checking,
     addPort,
     navigateToPort,
     removeFromHistory,

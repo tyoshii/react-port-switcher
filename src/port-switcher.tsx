@@ -21,8 +21,6 @@ export function PortSwitcher({
     open,
     setOpen,
     historyPorts,
-    alivePorts,
-    checking,
     addPort,
     navigateToPort,
     removeFromHistory,
@@ -35,6 +33,7 @@ export function PortSwitcher({
   if (theme?.backgroundColor) (cssVars as Record<string, string>)['--rps-background-color'] = theme.backgroundColor;
   if (theme?.accentColor) (cssVars as Record<string, string>)['--rps-accent-color'] = theme.accentColor;
   if (theme?.mutedColor) (cssVars as Record<string, string>)['--rps-muted-color'] = theme.mutedColor;
+  if (theme?.buttonColor) (cssVars as Record<string, string>)['--rps-button-color'] = theme.buttonColor;
 
   const wrapperClasses = [
     'rps-wrapper',
@@ -65,22 +64,15 @@ export function PortSwitcher({
               {historyPorts.length === 0 ? (
                 <p className="rps-empty-text">{labels?.empty ?? 'No ports yet'}</p>
               ) : (
-                historyPorts.map((port) => {
-                  const alive = alivePorts.has(port);
-                  return (
+                historyPorts.map((port) => (
                     <div key={port} className="rps-port-row">
                       <button
                         onClick={() => navigateToPort(port)}
-                        disabled={!alive}
                         className="rps-port-button"
                       >
-                        <span
-                          className={`rps-dot ${checking ? 'rps-dot--checking' : alive ? 'rps-dot--alive' : 'rps-dot--dead'}`}
-                        />
+                        <span className="rps-dot" />
                         <span>:{port}</span>
-                        {alive && (
-                          <ExternalLinkIcon className="rps-port-button-icon" />
-                        )}
+                        <ExternalLinkIcon className="rps-port-button-icon" />
                       </button>
                       <button
                         onClick={() => removeFromHistory(port)}
@@ -89,8 +81,7 @@ export function PortSwitcher({
                         <XIcon />
                       </button>
                     </div>
-                  );
-                })
+                ))
               )}
             </div>
 
