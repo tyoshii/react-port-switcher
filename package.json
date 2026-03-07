@@ -1,6 +1,6 @@
 {
   "name": "@tyoshii/react-port-switcher",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Development port switcher component for React apps",
   "type": "module",
   "main": "./dist/index.cjs",
